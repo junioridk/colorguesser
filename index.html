@@ -36,6 +36,9 @@
     @property --penalty { syntax: "<integer>"; inherits: true; initial-value: 0; }
     @property --acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
     @property --sec { syntax: "<integer>"; inherits: true; initial-value: 15; }
+    @property --grh { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --ggh { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --gbh { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
     @keyframes spin-rh { from { --rh: 0; } to { --rh: 16; } }
     @keyframes spin-rl { from { --rl: 0; } to { --rl: 16; } }
@@ -509,20 +512,13 @@
       content: "rgb(" counter(tr) ", " counter(tg) ", " counter(tb) ")";
     }
 
-    .guess-hex,
-    .guess-rgb {
-      display: none;
+    #mode-rgb:checked ~ .result-screen {
+      --grh: round(down, var(--rr) / 16, 1);
+      --ggh: round(down, var(--rg) / 16, 1);
+      --gbh: round(down, var(--rb) / 16, 1);
     }
 
     #mode-hex:checked ~ .result-screen .guess-hex {
-      display: block;
-    }
-
-    #mode-rgb:checked ~ .result-screen .guess-rgb {
-      display: block;
-    }
-
-    .guess-hex {
       counter-reset:
         gh1 var(--gh1)
         gh2 var(--gh2)
@@ -532,11 +528,28 @@
         gh6 var(--gh6);
     }
 
+    #mode-rgb:checked ~ .result-screen .guess-hex {
+      counter-reset:
+        gh1 var(--grh)
+        gh2 calc(var(--rr) - var(--grh) * 16)
+        gh3 var(--ggh)
+        gh4 calc(var(--rg) - var(--ggh) * 16)
+        gh5 var(--gbh)
+        gh6 calc(var(--rb) - var(--gbh) * 16);
+    }
+
     .guess-hex::after {
       content: "#" counter(gh1, hex) counter(gh2, hex) counter(gh3, hex) counter(gh4, hex) counter(gh5, hex) counter(gh6, hex);
     }
 
-    .guess-rgb {
+    #mode-hex:checked ~ .result-screen .guess-rgb {
+      counter-reset:
+        rr calc(var(--gh1) * 16 + var(--gh2))
+        rg calc(var(--gh3) * 16 + var(--gh4))
+        rb calc(var(--gh5) * 16 + var(--gh6));
+    }
+
+    #mode-rgb:checked ~ .result-screen .guess-rgb {
       counter-reset:
         rr var(--rr)
         rg var(--rg)
