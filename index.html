@@ -35,6 +35,7 @@
     @property --dir { syntax: "<integer>"; inherits: true; initial-value: 1; }
     @property --penalty { syntax: "<integer>"; inherits: true; initial-value: 0; }
     @property --acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --sec { syntax: "<integer>"; inherits: true; initial-value: 15; }
 
     @keyframes spin-rh { from { --rh: 0; } to { --rh: 16; } }
     @keyframes spin-rl { from { --rl: 0; } to { --rl: 16; } }
@@ -42,6 +43,32 @@
     @keyframes spin-gl { from { --gl: 0; } to { --gl: 16; } }
     @keyframes spin-bh { from { --bh: 0; } to { --bh: 16; } }
     @keyframes spin-bl { from { --bl: 0; } to { --bl: 16; } }
+    @keyframes countdown { from { --sec: 15; } to { --sec: 0; } }
+    @keyframes timer-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    @keyframes timeout-hide {
+      to {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
+    @keyframes timeout-show {
+      to {
+        position: static;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+    }
 
     *, *::before, *::after {
       box-sizing: border-box;
@@ -145,16 +172,96 @@
       display: none;
     }
 
-    #start:checked ~ .play-screen {
+    #start:checked ~ #submit:not(:checked) ~ .play-screen {
       display: flex;
+      animation: timeout-hide 15s step-end forwards;
+    }
+
+    #start:checked ~ #submit:not(:checked) ~ .result-screen {
+      display: flex;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      animation: timeout-show 15s step-end forwards;
     }
 
     #submit:checked ~ .play-screen {
       display: none;
+      animation: none;
     }
 
     #submit:checked ~ .result-screen {
       display: flex;
+      animation: none;
+      position: static;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: -8px;
+    }
+
+    .timer {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #171717;
+      counter-reset: sec var(--sec);
+    }
+
+    .timer::after {
+      content: "Time left: " counter(sec) "s";
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 4px;
+      background: #e5e5e5;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      background: #171717;
+      transform-origin: left;
+    }
+
+    #start:checked ~ #submit:not(:checked) ~ .play-screen .timer {
+      animation: countdown 15s steps(15, end) forwards;
+    }
+
+    #start:checked ~ #submit:not(:checked) ~ .play-screen .timer-fill {
+      animation: timer-bar 15s linear forwards;
+    }
+
+    .timeout-label {
+      display: none;
+      margin: -12px 0 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #b91c1c;
+    }
+
+    #start:checked ~ #submit:not(:checked) ~ .result-screen .timeout-label {
+      display: block;
     }
 
     .swatch {
@@ -1488,6 +1595,10 @@
 
     <div class="play-screen">
       <h1>Guess the Color</h1>
+      <div class="timer-wrap" aria-live="off">
+        <p class="timer"></p>
+        <div class="timer-track"><div class="timer-fill"></div></div>
+      </div>
       <div class="swatch target-swatch" role="img" aria-label="Target color"></div>
 
       <div class="mode-toggle" role="radiogroup" aria-label="Color format">
@@ -2421,6 +2532,7 @@
 
     <div class="result-screen">
       <h1>Color Comparison</h1>
+      <p class="timeout-label">Time's up</p>
       <div class="compare">
         <div class="compare-item">
           <div class="swatch target-swatch" role="img" aria-label="Target color"></div>
