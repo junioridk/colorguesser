@@ -22,6 +22,18 @@
     @property --gl { syntax: "<integer>"; inherits: true; initial-value: 0; }
     @property --bh { syntax: "<integer>"; inherits: true; initial-value: 0; }
     @property --bl { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --diff { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --h0-acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --live-acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --h1-acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --h2-acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --h3-acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --d { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --absd { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --pos { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --neg { syntax: "<integer>"; inherits: true; initial-value: 0; }
+    @property --dir { syntax: "<integer>"; inherits: true; initial-value: 1; }
+    @property --penalty { syntax: "<integer>"; inherits: true; initial-value: 0; }
     @property --acc { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
     @keyframes spin-rh { from { --rh: 0; } to { --rh: 16; } }
@@ -92,7 +104,15 @@
     }
 
     #start:not(:checked) ~ #submit,
-    #start:not(:checked) ~ input[name="mode"] {
+    #start:not(:checked) ~ input[name="mode"],
+    #start:not(:checked) ~ #hint1,
+    #start:not(:checked) ~ #hint2,
+    #start:not(:checked) ~ #hint3,
+    #hint1:not(:checked) ~ #hint2,
+    #hint2:not(:checked) ~ #hint3,
+    #submit:checked ~ #hint1,
+    #submit:checked ~ #hint2,
+    #submit:checked ~ #hint3 {
       display: none;
     }
 
@@ -358,7 +378,182 @@
       content: "rgb(" counter(rr) ", " counter(rg) ", " counter(rb) ")";
     }
 
+    #mode-hex:checked ~ .play-screen,
+    #mode-hex:checked ~ .result-screen {
+      --diff: calc(
+        max(var(--rh) * 16 + var(--rl) - var(--gh1) * 16 - var(--gh2), var(--gh1) * 16 + var(--gh2) - var(--rh) * 16 - var(--rl)) +
+        max(var(--gh) * 16 + var(--gl) - var(--gh3) * 16 - var(--gh4), var(--gh3) * 16 + var(--gh4) - var(--gh) * 16 - var(--gl)) +
+        max(var(--bh) * 16 + var(--bl) - var(--gh5) * 16 - var(--gh6), var(--gh5) * 16 + var(--gh6) - var(--bh) * 16 - var(--bl))
+      );
+    }
+
+    #mode-rgb:checked ~ .play-screen,
+    #mode-rgb:checked ~ .result-screen {
+      --diff: calc(
+        max(var(--rh) * 16 + var(--rl) - var(--rr), var(--rr) - var(--rh) * 16 - var(--rl)) +
+        max(var(--gh) * 16 + var(--gl) - var(--rg), var(--rg) - var(--gh) * 16 - var(--gl)) +
+        max(var(--bh) * 16 + var(--bl) - var(--rb), var(--rb) - var(--bh) * 16 - var(--bl))
+      );
+    }
+
+    .result-screen {
+      --penalty: 0;
+    }
+
+    #hint1:checked ~ .result-screen {
+      --penalty: 2;
+    }
+
+    #hint1:checked ~ #hint2:checked ~ .result-screen {
+      --penalty: 4;
+    }
+
+    #hint1:checked ~ #hint2:checked ~ #hint3:checked ~ .result-screen {
+      --penalty: 6;
+    }
+
+    .hint-area {
+      --h0-acc: clamp(0, 100 - (var(--rh) * 16 + var(--rl) + var(--gh) * 16 + var(--gl) + var(--bh) * 16 + var(--bl)) / 7.65, 100);
+      --live-acc: clamp(0, 100 - var(--diff) / 7.65, 100);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hint-controls {
+      display: flex;
+      justify-content: center;
+    }
+
+    .hint-btn-2,
+    .hint-btn-3,
+    .hint-done {
+      display: none;
+    }
+
+    #hint1:checked ~ .play-screen .hint-btn-1 {
+      display: none;
+    }
+
+    #hint1:checked ~ #hint2:not(:checked) ~ .play-screen .hint-btn-2 {
+      display: inline-block;
+    }
+
+    #hint1:checked ~ #hint2:checked ~ #hint3:not(:checked) ~ .play-screen .hint-btn-3 {
+      display: inline-block;
+    }
+
+    #hint1:checked ~ #hint2:checked ~ #hint3:checked ~ .play-screen .hint-done {
+      display: inline-block;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #525252;
+    }
+
+    .hint-list {
+      --h1-acc: var(--live-acc);
+      --h2-acc: var(--live-acc);
+      --h3-acc: var(--live-acc);
+      transition: --h1-acc 0s, --h2-acc 0s, --h3-acc 0s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    #hint1:checked ~ .play-screen .hint-list {
+      transition: --h1-acc 0s 999999s, --h2-acc 0s, --h3-acc 0s;
+    }
+
+    #hint1:checked ~ #hint2:checked ~ .play-screen .hint-list {
+      transition: --h1-acc 0s 999999s, --h2-acc 0s 999999s, --h3-acc 0s;
+    }
+
+    #hint1:checked ~ #hint2:checked ~ #hint3:checked ~ .play-screen .hint-list {
+      transition: --h1-acc 0s 999999s, --h2-acc 0s 999999s, --h3-acc 0s 999999s;
+    }
+
+    .hint-slot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .hint-slot-1 {
+      --d: calc(var(--h1-acc) - var(--h0-acc));
+    }
+
+    .hint-slot-2 {
+      --d: calc(var(--h2-acc) - var(--h1-acc));
+    }
+
+    .hint-slot-3 {
+      --d: calc(var(--h3-acc) - var(--h2-acc));
+    }
+
+    #hint1:checked ~ .play-screen .hint-slot-1,
+    #hint2:checked ~ .play-screen .hint-slot-2,
+    #hint3:checked ~ .play-screen .hint-slot-3 {
+      height: 24px;
+      margin-top: 8px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hint-window {
+      --absd: max(var(--d), -1 * var(--d));
+      --pos: clamp(0, var(--d), 1);
+      --neg: clamp(0, -1 * var(--d), 1);
+      --dir: calc(1 + var(--pos) - var(--neg));
+      counter-reset: absd var(--absd);
+      height: 24px;
+      overflow: hidden;
+      line-height: 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .hint-track {
+      display: flex;
+      flex-direction: column;
+      transform: translateY(calc(var(--dir) * -24px));
+    }
+
+    .hint-track span {
+      display: block;
+      height: 24px;
+      line-height: 24px;
+    }
+
+    .hint-colder {
+      color: #1d4ed8;
+    }
+
+    .hint-colder::after {
+      content: "-" counter(absd) "% colder";
+    }
+
+    .hint-same {
+      color: #525252;
+    }
+
+    .hint-hotter {
+      color: #b91c1c;
+    }
+
+    .hint-hotter::after {
+      content: "+" counter(absd) "% hotter";
+    }
+
     .accuracy {
+      --acc: clamp(0, 100 - var(--diff) / 7.65 - var(--penalty), 100);
       margin: 0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 16px;
@@ -371,34 +566,29 @@
       content: "Accuracy: " counter(acc) "%";
     }
 
-    #mode-hex:checked ~ .result-screen .accuracy {
-      --acc: clamp(
-        0,
-        100 - (
-          max(var(--rh) * 16 + var(--rl) - var(--gh1) * 16 - var(--gh2), var(--gh1) * 16 + var(--gh2) - var(--rh) * 16 - var(--rl)) +
-          max(var(--gh) * 16 + var(--gl) - var(--gh3) * 16 - var(--gh4), var(--gh3) * 16 + var(--gh4) - var(--gh) * 16 - var(--gl)) +
-          max(var(--bh) * 16 + var(--bl) - var(--gh5) * 16 - var(--gh6), var(--gh5) * 16 + var(--gh6) - var(--bh) * 16 - var(--bl))
-        ) / 7.65,
-        100
-      );
+    .hint-note {
+      display: none;
+      margin: -12px 0 0;
+      font-size: 13px;
+      color: #525252;
     }
 
-    #mode-rgb:checked ~ .result-screen .accuracy {
-      --acc: clamp(
-        0,
-        100 - (
-          max(var(--rh) * 16 + var(--rl) - var(--rr), var(--rr) - var(--rh) * 16 - var(--rl)) +
-          max(var(--gh) * 16 + var(--gl) - var(--rg), var(--rg) - var(--gh) * 16 - var(--gl)) +
-          max(var(--bh) * 16 + var(--bl) - var(--rb), var(--rb) - var(--bh) * 16 - var(--bl))
-        ) / 7.65,
-        100
-      );
+    #hint1:checked ~ .result-screen .hint-note {
+      display: block;
+      counter-reset: pen var(--penalty);
+    }
+
+    #hint1:checked ~ .result-screen .hint-note::after {
+      content: "(-" counter(pen) "% from hints)";
     }
 
     #start:focus-visible ~ .start-screen label[for="start"],
     #submit:focus-visible ~ .play-screen label[for="submit"],
     #mode-hex:focus-visible ~ .play-screen label[for="mode-hex"],
     #mode-rgb:focus-visible ~ .play-screen label[for="mode-rgb"],
+    #hint1:focus-visible ~ .play-screen label[for="hint1"],
+    #hint2:focus-visible ~ .play-screen label[for="hint2"],
+    #hint3:focus-visible ~ .play-screen label[for="hint3"],
     button:focus-visible,
     select:focus-visible {
       outline: 2px solid #171717;
@@ -1287,6 +1477,9 @@
     <input class="state" type="checkbox" id="submit" />
     <input class="state" type="radio" name="mode" id="mode-hex" checked />
     <input class="state" type="radio" name="mode" id="mode-rgb" />
+    <input class="state" type="checkbox" id="hint1" />
+    <input class="state" type="checkbox" id="hint2" />
+    <input class="state" type="checkbox" id="hint3" />
 
     <div class="start-screen">
       <h1>Guess the Color</h1>
@@ -2197,6 +2390,29 @@
         </label>
       </div>
 
+      <div class="hint-area">
+        <div class="hint-controls">
+          <label class="btn-secondary hint-btn-1" for="hint1">Hint (3 left)</label>
+          <label class="btn-secondary hint-btn-2" for="hint2">Hint (2 left)</label>
+          <label class="btn-secondary hint-btn-3" for="hint3">Hint (1 left)</label>
+          <span class="hint-done">No hints left</span>
+        </div>
+        <div class="hint-list">
+          <div class="hint-slot hint-slot-1">
+            <span>Hint 1:</span>
+            <div class="hint-window"><div class="hint-track"><span class="hint-colder"></span><span class="hint-same">0% (no change)</span><span class="hint-hotter"></span></div></div>
+          </div>
+          <div class="hint-slot hint-slot-2">
+            <span>Hint 2:</span>
+            <div class="hint-window"><div class="hint-track"><span class="hint-colder"></span><span class="hint-same">0% (no change)</span><span class="hint-hotter"></span></div></div>
+          </div>
+          <div class="hint-slot hint-slot-3">
+            <span>Hint 3:</span>
+            <div class="hint-window"><div class="hint-track"><span class="hint-colder"></span><span class="hint-same">0% (no change)</span><span class="hint-hotter"></span></div></div>
+          </div>
+        </div>
+      </div>
+
       <div class="actions">
         <label class="btn" for="submit">Submit</label>
         <button class="btn-secondary" type="reset">New Color</button>
@@ -2220,6 +2436,7 @@
         </div>
       </div>
       <p class="accuracy"></p>
+      <p class="hint-note"></p>
       <div class="actions">
         <button class="btn" type="reset">New Color</button>
       </div>
