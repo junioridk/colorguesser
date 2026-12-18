@@ -367,6 +367,7 @@
       display: flex;
       gap: 10px;
       justify-content: center;
+      width: 100%;
     }
 
     .btn,
@@ -384,6 +385,14 @@
     .btn {
       background: #171717;
       color: #ffffff;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
     }
 
     .btn-secondary {
@@ -530,7 +539,10 @@
 
     .hint-controls {
       display: flex;
+      align-items: center;
       justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .hint-btn-2,
@@ -2507,6 +2519,7 @@
           <label class="btn-secondary hint-btn-2" for="hint2">Hint (2 left)</label>
           <label class="btn-secondary hint-btn-3" for="hint3">Hint (1 left)</label>
           <span class="hint-done">No hints left</span>
+          <button class="btn-secondary" type="reset">New Color</button>
         </div>
         <div class="hint-list">
           <div class="hint-slot hint-slot-1">
@@ -2525,8 +2538,7 @@
       </div>
 
       <div class="actions">
-        <label class="btn" for="submit">Submit</label>
-        <button class="btn-secondary" type="reset">New Color</button>
+        <label class="btn btn-submit" for="submit">Submit</label>
       </div>
     </div>
 
